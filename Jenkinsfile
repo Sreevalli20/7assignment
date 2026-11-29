@@ -4,32 +4,19 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
-                echo 'Source code checkout successful'
+                echo 'Source code checked out by Jenkins SCM'
             }
         }
 
         stage('Maven Build') {
             steps {
-                bat 'mvn clean compile'
+                bat 'mvn -B clean package'
             }
         }
 
-        stage('Unit Testing') {
+        stage('Unit Tests') {
             steps {
-                bat 'mvn test'
-            }
-            post {
-                always {
-                    junit testResults: '**/target/surefire-reports/*.xml',
-                          allowEmptyResults: true
-                }
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                echo 'SonarQube integration requires configured server credentials'
+                junit '**/target/surefire-reports/*.xml'
             }
         }
 
@@ -42,15 +29,13 @@ pipeline {
 
     post {
         success {
-            echo 'Assignment 2 pipeline completed successfully'
+            echo 'Assignment 2 pipeline completed successfully!'
         }
         failure {
             echo 'Pipeline failed. Check console output.'
         }
         always {
-            archiveArtifacts artifacts: '**/target/*.jar, **/target/*.war',
-                             allowEmptyArchive: true
-            echo 'Pipeline execution finished'
+            archiveArtifacts artifacts: '**/target/*.jar, **/target/*.war', allowEmptyArchive: true
         }
     }
 }
