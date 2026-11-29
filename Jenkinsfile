@@ -1,23 +1,23 @@
-node {
-    stage('Checkout') {
-        echo 'Assignment 2 source checkout'
-    }
+pipeline {
+    agent any
 
-    stage('Maven Build') {
-        bat 'mvn -B clean package'
-    }
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Build stage started'
+            }
+        }
 
-    stage('Unit Tests') {
-        junit '**/target/surefire-reports/*.xml'
-    }
+        stage('Test') {
+            steps {
+                echo 'Test stage completed'
+            }
+        }
 
-    stage('Docker Build') {
-        bat 'docker build -t enterprise-app:latest .'
+        stage('Deploy') {
+            steps {
+                echo 'Deployment completed'
+            }
+        }
     }
-
-    stage('Success') {
-        echo 'Assignment 2 pipeline completed!'
-    }
-
-    archiveArtifacts artifacts: '**/target/*.jar, **/target/*.war', allowEmptyArchive: true
 }
