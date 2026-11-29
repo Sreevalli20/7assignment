@@ -1,74 +1,41 @@
-﻿pipeline {
+pipeline {
     agent any
-
-    options {
-        timestamps()
-        disableConcurrentBuilds()
-    }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checked out from GitHub'
+                echo 'Source code checkout completed'
             }
         }
 
-        stage('Static Analysis') {
+        stage('Build') {
             steps {
-                echo 'Static analysis stage'
-                echo 'SonarQube integration will be enabled after server configuration'
+                echo 'Build stage started'
+                bat 'mvn clean compile'
             }
         }
 
-        stage('Maven Build') {
+        stage('Test') {
             steps {
-                sh 'mvn -B clean compile'
+                echo 'Test stage started'
+                bat 'mvn test'
             }
         }
 
-        stage('Unit Testing') {
+        stage('Package') {
             steps {
-                sh 'mvn -B test'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true,
-                          testResults: '**/target/surefire-reports/*.xml'
-                }
-            }
-        }
-
-        stage('Artifact Packaging') {
-            steps {
-                sh 'mvn -B package -DskipTests'
-                archiveArtifacts artifacts: '**/target/*.jar, **/target/*.war',
-                                 allowEmptyArchive: true
-            }
-        }
-
-        stage('Docker Image Build') {
-            steps {
-                script {
-                    if (sh(script: 'command -v docker',
-                           returnStatus: true) == 0) {
-                        sh 'docker build -t enterprise-app:latest .'
-                    } else {
-                        echo 'Docker CLI is not configured inside Jenkins. Image was built and tested separately.'
-                    }
-                }
+                echo 'Packaging application'
+                bat 'mvn package'
             }
         }
     }
 
     post {
         success {
-            echo 'Enterprise CI pipeline completed successfully'
+            echo 'SUCCESS: Jenkins CI pipeline completed!'
         }
         failure {
-            echo 'Pipeline failed. Check the console output.'
-        }
-        always {
-            echo 'Pipeline execution finished'
+            echo 'FAILURE: Check the stage logs'
         }
     }
 }
